@@ -1,0 +1,243 @@
+{
+  "version": 3,
+  "guards": {
+    "auth": [],
+    "item.available": [
+      {
+        "name": "id",
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,64}$",
+        "brand": "ItemId"
+      }
+    ],
+    "region.podcasts": []
+  },
+  "modules": [
+    {
+      "id": "books",
+      "config": {
+        "defaultSort": "popular",
+        "mediaType": "book"
+      },
+      "requires": [],
+      "tabs": [
+        "home",
+        "search",
+        "saved",
+        "profile"
+      ],
+      "screens": [
+        {
+          "name": "saved",
+          "path": "saved",
+          "args": []
+        },
+        {
+          "name": "search",
+          "path": "search",
+          "args": []
+        },
+        {
+          "name": "profile",
+          "path": "profile",
+          "args": []
+        },
+        {
+          "name": "home",
+          "path": "home",
+          "args": []
+        },
+        {
+          "name": "author",
+          "path": "author/:authorId",
+          "args": [
+            {
+              "name": "authorId",
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "brand": "AuthorId"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "podcasts",
+      "config": {
+        "defaultSort": "recent",
+        "mediaType": "podcast"
+      },
+      "requires": [
+        "region.podcasts"
+      ],
+      "tabs": [
+        "home",
+        "search",
+        "saved"
+      ],
+      "screens": [
+        {
+          "name": "saved",
+          "path": "saved",
+          "args": []
+        },
+        {
+          "name": "search",
+          "path": "search",
+          "args": []
+        },
+        {
+          "name": "profile",
+          "path": "profile",
+          "args": []
+        },
+        {
+          "name": "home",
+          "path": "home",
+          "args": []
+        },
+        {
+          "name": "show",
+          "path": "show/:showId",
+          "args": [
+            {
+              "name": "showId",
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,64}$",
+              "brand": "ShowId"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sheets": [
+    {
+      "kind": "item",
+      "module": null,
+      "args": [
+        {
+          "name": "id",
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$",
+          "brand": "ItemId"
+        }
+      ],
+      "requires": [
+        "item.available"
+      ],
+      "data": [
+        "item.detail"
+      ],
+      "hasParent": false
+    },
+    {
+      "kind": "review",
+      "module": null,
+      "args": [
+        {
+          "name": "id",
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$",
+          "brand": "ItemId"
+        },
+        {
+          "name": "rating",
+          "type": "int",
+          "optional": true
+        }
+      ],
+      "requires": [
+        "auth",
+        "item.available"
+      ],
+      "data": [
+        "item.detail",
+        "user.reviews"
+      ],
+      "hasParent": true
+    },
+    {
+      "kind": "filters",
+      "module": null,
+      "args": [
+        {
+          "name": "sort",
+          "type": "enum",
+          "values": [
+            "popular",
+            "recent",
+            "title"
+          ],
+          "optional": true
+        }
+      ],
+      "requires": [],
+      "data": [],
+      "hasParent": false
+    },
+    {
+      "kind": "books.chapter",
+      "module": "books",
+      "args": [
+        {
+          "name": "id",
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$",
+          "brand": "ItemId"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "requires": [
+        "auth",
+        "item.available"
+      ],
+      "data": [],
+      "hasParent": true
+    },
+    {
+      "kind": "podcasts.show",
+      "module": "podcasts",
+      "args": [
+        {
+          "name": "showId",
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$",
+          "brand": "ShowId"
+        }
+      ],
+      "requires": [],
+      "data": [],
+      "hasParent": false
+    },
+    {
+      "kind": "podcasts.episode",
+      "module": "podcasts",
+      "args": [
+        {
+          "name": "showId",
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$",
+          "brand": "ShowId"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        }
+      ],
+      "requires": [],
+      "data": [],
+      "hasParent": true
+    }
+  ],
+  "links": [
+    "/l/item/:id",
+    "/l/review/:id",
+    "/l/chapter/:id/:chapter",
+    "/l/author/:authorId",
+    "/l/episode/:showId/:n"
+  ]
+}

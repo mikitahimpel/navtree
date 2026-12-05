@@ -1,0 +1,102 @@
+{
+  "$comment": "Conformance fixtures. Every platform (web, iOS, Android) runs these against its own resolver with mocked guards. Add rows, never remove them.",
+  "cases": [
+    {
+      "name": "public link opens a shared sheet in the default scope",
+      "url": "/l/item/dune",
+      "expect": { "url": "/books/home?s=item:dune&v=3" }
+    },
+    {
+      "name": "parent is synthesized below a deep-linked sheet",
+      "url": "/l/review/dune",
+      "ctx": { "auth": true },
+      "expect": { "url": "/books/home?s=item:dune,review:dune&v=3" }
+    },
+    {
+      "name": "module sheet with a shared parent",
+      "url": "/l/chapter/dune/4",
+      "ctx": { "auth": true },
+      "expect": { "url": "/books/home?s=item:dune,books.chapter:dune:4&v=3" }
+    },
+    {
+      "name": "module sheet with a module parent",
+      "url": "/l/episode/deep-space/12",
+      "expect": { "url": "/podcasts/home?s=podcasts.show:deep-space,podcasts.episode:deep-space:12&v=3" }
+    },
+    {
+      "name": "link to a screen with path params",
+      "url": "/l/author/frank-herbert",
+      "expect": { "url": "/books/author/frank-herbert?v=3" }
+    },
+    {
+      "name": "logged out: keep what is allowed, remember the full link",
+      "url": "/l/review/dune",
+      "ctx": { "auth": false },
+      "expect": { "url": "/books/home?s=item:dune&v=3", "pendingLogin": "/books/home?s=item:dune,review:dune&v=3" }
+    },
+    {
+      "name": "unavailable item drops the sheet and everything above it",
+      "url": "/books/home?s=item:gone,review:gone&v=3",
+      "ctx": { "auth": true, "unavailable": ["gone"] },
+      "expect": { "url": "/books/home?v=3" }
+    },
+    {
+      "name": "invalid arg drops that sheet and everything above it",
+      "url": "/podcasts/home?s=podcasts.show:deep-space,podcasts.episode:deep-space:abc&v=3",
+      "expect": { "url": "/podcasts/home?s=podcasts.show:deep-space&v=3" }
+    },
+    {
+      "name": "unknown sheet kind is dropped, never thrown",
+      "url": "/books/home?s=unknown:1&v=3",
+      "expect": { "url": "/books/home?v=3" }
+    },
+    {
+      "name": "module access denied falls back to the default scope",
+      "url": "/l/episode/deep-space/12",
+      "ctx": { "region": false },
+      "expect": { "url": "/books/home?v=3" }
+    },
+    {
+      "name": "shared screen inside another module",
+      "url": "/podcasts/search?v=3",
+      "expect": { "url": "/podcasts/search?v=3" }
+    },
+    {
+      "name": "unknown path falls back to the default state",
+      "url": "/nowhere",
+      "expect": { "url": "/books/home?v=3" }
+    },
+    {
+      "name": "legacy v1 path is rewritten into a public link",
+      "url": "/items/dune",
+      "expect": { "url": "/books/home?s=item:dune&v=3", "legacy": true }
+    },
+    {
+      "name": "legacy v1 nested path",
+      "url": "/items/dune/reviews",
+      "ctx": { "auth": true },
+      "expect": { "url": "/books/home?s=item:dune,review:dune&v=3", "legacy": true }
+    },
+    {
+      "name": "legacy v2 sheet rename",
+      "url": "/books/home?s=entry:dune&v=2",
+      "expect": { "url": "/books/home?s=item:dune&v=3", "legacy": true }
+    },
+    {
+      "name": "the old name is not renamed in current URLs",
+      "url": "/books/home?s=entry:dune&v=3",
+      "expect": { "url": "/books/home?v=3" }
+    },
+    {
+      "name": "optional args round-trip",
+      "url": "/books/home?s=item:dune,review:dune:5&v=3",
+      "ctx": { "auth": true },
+      "expect": { "url": "/books/home?s=item:dune,review:dune:5&v=3" }
+    },
+    {
+      "name": "path params are decoded, then validated by their codec",
+      "url": "/books/author/a%3Ab?v=3",
+      "expect": { "url": "/books/home?v=3" }
+    }
+  ]
+}
